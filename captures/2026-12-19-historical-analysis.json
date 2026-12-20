@@ -1,0 +1,158 @@
+{
+  "experimental": true,
+  "water_level_cm": null,
+  "pump_1_running": null,
+  "pump_2_running": null,
+  "objects": {
+    "93/290": [
+      {
+        "status": 4
+      }
+    ],
+    "86/8": [
+      {
+        "status": 0,
+        "type": 303,
+        "version": 1,
+        "data_hex": "66 01 02 00 00 00 00"
+      },
+      {
+        "status": 0,
+        "type": 303,
+        "version": 1,
+        "data_hex": "66 01 02 00 00 00 00"
+      }
+    ],
+    "88/0": [
+      {
+        "status": 0,
+        "type": 570,
+        "version": 1,
+        "data_hex": "00 01 00 a5 00 00",
+        "codes_candidate": [
+          1,
+          165
+        ]
+      },
+      {
+        "status": 0,
+        "type": 570,
+        "version": 1,
+        "data_hex": "00 01 00 a5 00 00",
+        "codes_candidate": [
+          1,
+          165
+        ]
+      }
+    ],
+    "88/11": [
+      {
+        "status": 0,
+        "type": 570,
+        "version": 1,
+        "data_hex": "00 00",
+        "codes_candidate": []
+      },
+      {
+        "status": 0,
+        "type": 570,
+        "version": 1,
+        "data_hex": "00 00",
+        "codes_candidate": []
+      }
+    ],
+    "90/8": [
+      {
+        "status": 4
+      },
+      {
+        "status": 4
+      }
+    ],
+    "86/600": [
+      {
+        "status": 4
+      },
+      {
+        "status": 4
+      }
+    ],
+    "93/1": [
+      {
+        "status": 0,
+        "type": 248,
+        "version": 2,
+        "data_hex": "00 00 82 75 00 00 00 00 00 09 a8 d2 00 00 00 00 00 00 00 00 00 00 00 e7 06 f5 15 2d",
+        "alpha_layout_unverified": {
+          "start_count": 33397,
+          "starts_last_hour": 0,
+          "starts_last_24h": 0,
+          "operating_time_s": 633042,
+          "running_time_24h_s": 0,
+          "last_cycle_s": 0,
+          "power_ups": 231,
+          "power_on_time_s": 116725037
+        }
+      },
+      {
+        "status": 0,
+        "type": 248,
+        "version": 2,
+        "data_hex": "00 00 82 75 00 00 00 00 00 09 a8 d2 00 00 00 00 00 00 00 00 00 00 00 e7 06 f5 15 2d",
+        "alpha_layout_unverified": {
+          "start_count": 33397,
+          "starts_last_hour": 0,
+          "starts_last_24h": 0,
+          "operating_time_s": 633042,
+          "running_time_24h_s": 0,
+          "last_cycle_s": 0,
+          "power_ups": 231,
+          "power_on_time_s": 116725037
+        }
+      }
+    ],
+    "93/300": [
+      {
+        "status": 4
+      },
+      {
+        "status": 4
+      }
+    ],
+    "87/1": [
+      {
+        "status": 0,
+        "type": 232,
+        "version": 1,
+        "data_hex": "41 b4 c9 82 b1 20 00 00 00 00 00 00 00 02 00 00 00 00 41 a1 d1 8d 0e 40 00 00 00 00 00 00 41 a7 c1 78 54 00 00 00",
+        "energy_kwh_candidate": 96.87514253472222
+      },
+      {
+        "status": 0,
+        "type": 232,
+        "version": 1,
+        "data_hex": "41 b4 c9 82 b1 20 00 00 00 00 00 00 00 02 00 00 00 00 41 a1 d1 8d 0e 40 00 00 00 00 00 00 41 a7 c1 78 54 00 00 00",
+        "energy_kwh_candidate": 96.87514253472222
+      }
+    ],
+    "86/350": [
+      {
+        "status": 4
+      },
+      {
+        "status": 4
+      }
+    ],
+    "86/601": [
+      {
+        "status": 4
+      }
+    ]
+  },
+  "exchange_count": 26,
+  "alarm_codes_candidate": [
+    1,
+    165
+  ],
+  "warning_codes_candidate": []
+}

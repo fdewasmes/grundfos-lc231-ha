@@ -1,0 +1,148 @@
+# A coller dans une carte manuelle. Nécessite ApexCharts Card (HACS).
+type: vertical-stack
+cards:
+  - type: entities
+    title: Pompe de relevage
+    show_header_toggle: false
+    entities:
+      - entity: sensor.grundfos_lc231_niveau
+        name: Niveau d'eau
+      - entity: binary_sensor.grundfos_lc231_alarme
+        name: Alarme générale
+      - entity: binary_sensor.grundfos_lc231_avertissement
+        name: Avertissement
+      - entity: sensor.grundfos_lc231_energie
+        name: Énergie totale
+  - type: custom:apexcharts-card
+    graph_span: 6h
+    header:
+      show: true
+      title: Niveau et démarrages détectés
+      show_states: false
+    yaxis:
+      - id: niveau
+        min: 0
+        decimals: 0
+      - id: cycles
+        opposite: true
+        min: 0
+        decimals: 0
+    series:
+      - entity: sensor.grundfos_lc231_niveau
+        name: Niveau (cm)
+        yaxis_id: niveau
+        type: line
+        stroke_width: 2
+        curve: straight
+        color: '#4895d9'
+      - entity: sensor.grundfos_lc231_p1_demarrages_intervalle
+        name: Pompe 1
+        yaxis_id: cycles
+        type: column
+        color: '#22a06b'
+      - entity: sensor.grundfos_lc231_p2_demarrages_intervalle
+        name: Pompe 2
+        yaxis_id: cycles
+        type: column
+        color: '#e69a36'
+  - type: markdown
+    content: >-
+      Les colonnes indiquent les démarrages détectés entre deux lectures BLE,
+      pas l'heure exacte de démarrage. Plusieurs cycles peuvent apparaître
+      dans une même colonne.
+  - type: entities
+    title: Pompe 1
+    show_header_toggle: false
+    entities:
+      - entity: sensor.grundfos_lc231_p1_dernier_cycle
+        name: Dernier cycle
+      - entity: sensor.grundfos_lc231_p1_duree_moyenne_7j
+        name: Moyenne des cycles observés sur 7 jours
+      - entity: sensor.grundfos_lc231_p1_duree_moyenne
+        name: Durée moyenne historique
+      - entity: sensor.grundfos_lc231_p1_duree_totale
+        name: Temps total de fonctionnement
+      - entity: sensor.grundfos_lc231_p1_demarrages_total
+        name: Démarrages cumulés
+      - entity: sensor.grundfos_lc231_p1_energie
+        name: Énergie cumulée
+  - type: entities
+    title: Pompe 2
+    show_header_toggle: false
+    entities:
+      - entity: sensor.grundfos_lc231_p2_dernier_cycle
+        name: Dernier cycle
+      - entity: sensor.grundfos_lc231_p2_duree_moyenne_7j
+        name: Moyenne des cycles observés sur 7 jours
+      - entity: sensor.grundfos_lc231_p2_duree_moyenne
+        name: Durée moyenne historique
+      - entity: sensor.grundfos_lc231_p2_duree_totale
+        name: Temps total de fonctionnement
+      - entity: sensor.grundfos_lc231_p2_demarrages_total
+        name: Démarrages cumulés
+      - entity: sensor.grundfos_lc231_p2_energie
+        name: Énergie cumulée
+  - type: custom:apexcharts-card
+    graph_span: 30d
+    header:
+      show: true
+      title: Évolution des temps de vidange
+      show_states: false
+    apex_config:
+      markers:
+        size: 3
+    yaxis:
+      - min: 0
+        decimals: 0
+    series:
+      - entity: sensor.grundfos_lc231_p1_duree_cycle_observe
+        name: Pompe 1 · cycle/groupe (s)
+        color: '#22a06b'
+        type: line
+        stroke_width: 0
+      - entity: sensor.grundfos_lc231_p2_duree_cycle_observe
+        name: Pompe 2 · cycle/groupe (s)
+        color: '#e69a36'
+        type: line
+        stroke_width: 0
+      - entity: sensor.grundfos_lc231_p1_duree_moyenne_7j
+        name: Pompe 1 · moyenne 7 j (s)
+        color: '#22a06b'
+        type: line
+        stroke_width: 3
+      - entity: sensor.grundfos_lc231_p2_duree_moyenne_7j
+        name: Pompe 2 · moyenne 7 j (s)
+        color: '#e69a36'
+        type: line
+        stroke_width: 3
+  - type: markdown
+    content: >-
+      Chaque point de cycle est une estimation après une lecture stable.
+      Lorsqu'un groupe contient plusieurs démarrages, le point est leur moyenne.
+      Les courbes 7 jours sont pondérées par le nombre de cycles observés.
+  - type: statistics-graph
+    title: Démarrages par heure
+    chart_type: bar
+    period: hour
+    days_to_show: 1
+    stat_types: [change]
+    entities:
+      - entity: sensor.grundfos_lc231_p1_demarrages_total
+        name: Pompe 1
+        color: '#22a06b'
+      - entity: sensor.grundfos_lc231_p2_demarrages_total
+        name: Pompe 2
+        color: '#e69a36'
+  - type: statistics-graph
+    title: Démarrages par jour
+    chart_type: bar
+    period: day
+    days_to_show: 14
+    stat_types: [change]
+    entities:
+      - entity: sensor.grundfos_lc231_p1_demarrages_total
+        name: Pompe 1
+        color: '#22a06b'
+      - entity: sensor.grundfos_lc231_p2_demarrages_total
+        name: Pompe 2
+        color: '#e69a36'

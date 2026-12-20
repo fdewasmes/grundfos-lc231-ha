@@ -1,0 +1,15 @@
+# Merge under the existing utility_meter key in configuration.yaml.
+# Do not create duplicates if the helpers already exist in the UI.
+utility_meter:
+  grundfos_lc231_relevage_p1_heure:
+    source: sensor.grundfos_lc231_p1_demarrages_total
+    cycle: hourly
+    delta_values: false
+    periodically_resetting: true
+    always_available: false
+  grundfos_lc231_relevage_p2_heure:
+    source: sensor.grundfos_lc231_p2_demarrages_total
+    cycle: hourly
+    delta_values: false
+    periodically_resetting: true
+    always_available: false

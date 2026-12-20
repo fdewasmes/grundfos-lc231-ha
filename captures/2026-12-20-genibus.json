@@ -1,0 +1,453 @@
+{
+  "date": "2026-12-20",
+  "device": "LC231/2/1-9,0/DOL/EU",
+  "method": "lectures GET uniquement ; sorties de terminal conservées sans adresse BLE.",
+  "provenance": "Les frame_hex sont des réponses GENIbus complètes explicitement présentes dans les sorties --raw ; data_hex est le contenu de l’objet après extraction. Aucune trame n’est reconstruite artificiellement. Captures successives non synchrones.",
+  "entries": [
+    {
+      "ref": "86/8",
+      "status": 0,
+      "type": 303,
+      "version": 1,
+      "size": 7,
+      "data_hex": "66 00 02 00 00 00 00",
+      "observation": "probe --raw, opération (interprétation non validée)",
+      "frame_hex": "24 12 f8 e7 0a 0e 00 01 2f 01 00 00 07 66 00 02 00 00 00 00 2d bc"
+    },
+    {
+      "ref": "88/0",
+      "status": 0,
+      "type": 570,
+      "version": 1,
+      "size": 2,
+      "data_hex": "00 00",
+      "observation": "probe --raw, aucune alarme/avertissement",
+      "frame_hex": "24 0d f8 e7 0a 09 00 02 3a 01 00 00 02 00 00 dc 50"
+    },
+    {
+      "ref": "88/11",
+      "status": 0,
+      "type": 570,
+      "version": 1,
+      "size": 2,
+      "data_hex": "00 00",
+      "observation": "probe --raw, aucune alarme/avertissement",
+      "frame_hex": "24 0d f8 e7 0a 09 00 02 3a 01 00 00 02 00 00 dc 50"
+    },
+    {
+      "ref": "93/1",
+      "status": 0,
+      "type": 248,
+      "version": 2,
+      "size": 28,
+      "data_hex": "00 00 82 79 00 01 00 01 00 09 a8 e6 00 00 00 14 00 00 00 14 00 00 00 f8 06 fc e4 da",
+      "observation": "probe --raw, compteur 33401",
+      "frame_hex": "24 27 f8 e7 0a 23 00 00 f8 02 00 00 1c 00 00 82 79 00 01 00 01 00 09 a8 e6 00 00 00 14 00 00 00 14 00 00 00 f8 06 fc e4 da 55 b4"
+    },
+    {
+      "ref": "87/1",
+      "status": 0,
+      "type": 232,
+      "version": 1,
+      "size": 38,
+      "data_hex": "41 b4 c9 99 b1 e0 00 00 00 00 00 00 00 02 00 00 00 00 41 a1 d1 bb 0f c0 00 00 00 00 00 00 41 a7 c1 78 54 00 00 00",
+      "observation": "probe --raw, énergie",
+      "frame_hex": "24 31 f8 e7 0a 2d 00 00 e8 01 00 00 26 41 b4 c9 99 b1 e0 00 00 00 00 00 00 00 02 00 00 00 00 41 a1 d1 bb 0f c0 00 00 00 00 00 00 41 a7 c1 78 54 00 00 00 13 ec"
+    },
+    {
+      "ref": "93/300",
+      "status": 4,
+      "frame_hex": "24 05 f8 e7 0a 01 04 ee 26",
+      "observation": "Réponse du probe --raw ; objet refusé sur ce matériel."
+    },
+    {
+      "ref": "90/8",
+      "status": 4,
+      "frame_hex": "24 05 f8 e7 0a 01 04 ee 26",
+      "observation": "Réponse du probe --raw ; objet refusé sur ce matériel."
+    },
+    {
+      "ref": "86/600",
+      "status": 4,
+      "frame_hex": "24 05 f8 e7 0a 01 04 ee 26",
+      "observation": "Réponse du probe --raw ; objet refusé sur ce matériel."
+    },
+    {
+      "ref": "86/601",
+      "status": 4,
+      "frame_hex": "24 05 f8 e7 0a 01 04 ee 26",
+      "observation": "Réponse du probe --raw ; objet refusé sur ce matériel."
+    },
+    {
+      "ref": "86/350",
+      "status": 4,
+      "frame_hex": "24 05 f8 e7 0a 01 04 ee 26",
+      "observation": "Réponse du probe --raw ; objet refusé sur ce matériel."
+    },
+    {
+      "ref": "93/1",
+      "status": 0,
+      "type": 248,
+      "version": 2,
+      "size": 28,
+      "data_hex": "00 00 82 79 00 00 00 01 00 09 a8 e6 00 00 00 14 00 00 00 14 00 00 00 f8 06 fc f8 1c",
+      "observation": "payload du probe sélectif, avant cycle suivant"
+    },
+    {
+      "ref": "93/0",
+      "status": 0,
+      "type": 247,
+      "version": 1,
+      "size": 12,
+      "data_hex": "00 00 00 f8 06 fc f8 c8 00 15 48 27",
+      "observation": "statistiques générales non décodées"
+    },
+    {
+      "ref": "93/1",
+      "status": 0,
+      "type": 248,
+      "version": 2,
+      "size": 28,
+      "data_hex": "00 00 82 79 00 00 00 01 00 09 a8 e6 00 00 00 14 00 00 00 14 00 00 00 f8 06 fc f8 c9",
+      "observation": "payload repris par les tests de v0.1.1"
+    },
+    {
+      "ref": "93/2",
+      "status": 0,
+      "type": 248,
+      "version": 2,
+      "size": 28,
+      "data_hex": "00 00 31 41 00 00 00 00 00 0d 39 98 00 00 00 00 00 00 00 00 00 00 00 f8 06 fc f8 c9",
+      "observation": "P2 lors du même probe sélectif"
+    },
+    {
+      "ref": "87/7",
+      "status": 0,
+      "type": 275,
+      "version": 1,
+      "size": 25,
+      "data_hex": "03 3f 4c cc cd 44 ed 80 00 45 a5 a0 00 42 00 00 00 41 10 00 00 3f 80 00 00",
+      "observation": "Avant vidange manuelle ; identique après niveau à zéro. Exclu comme niveau dynamique."
+    },
+    {
+      "ref": "87/7",
+      "status": 0,
+      "type": 275,
+      "version": 1,
+      "size": 25,
+      "data_hex": "03 3f 4c cc cd 44 ed 80 00 45 a5 a0 00 42 00 00 00 41 10 00 00 3f 80 00 00",
+      "observation": "Après vidange manuelle."
+    },
+    {
+      "ref": "87/4",
+      "status": 0,
+      "type": 251,
+      "version": 1,
+      "size": 11,
+      "data_hex": "02 00 02 03 00 00 03 00 07 00 00",
+      "observation": "probe sélectif"
+    },
+    {
+      "ref": "87/5",
+      "status": 0,
+      "type": 230,
+      "version": 1,
+      "size": 3,
+      "data_hex": "00 0a 18",
+      "observation": "probe sélectif"
+    },
+    {
+      "ref": "87/6",
+      "status": 0,
+      "type": 231,
+      "version": 1,
+      "size": 4,
+      "data_hex": "00 02 00 00",
+      "observation": "probe sélectif"
+    },
+    {
+      "ref": "87/8",
+      "status": 0,
+      "type": 601,
+      "version": 1,
+      "size": 5,
+      "data_hex": "00 00 0f 00 1e",
+      "observation": "probe sélectif"
+    },
+    {
+      "ref": "87/9",
+      "status": 0,
+      "type": 602,
+      "version": 1,
+      "size": 6,
+      "data_hex": "00 02 00 00 00 00",
+      "observation": "avant vidange manuelle"
+    },
+    {
+      "ref": "87/67",
+      "status": 0,
+      "type": 252,
+      "version": 1,
+      "size": 5,
+      "data_hex": "00 ff c0 00 00",
+      "observation": "probe sélectif"
+    },
+    {
+      "ref": "87/68",
+      "status": 0,
+      "type": 254,
+      "version": 1,
+      "size": 5,
+      "data_hex": "00 00 00 00 00",
+      "observation": "probe sélectif"
+    },
+    {
+      "ref": "87/69",
+      "status": 0,
+      "type": 256,
+      "version": 2,
+      "size": 41,
+      "data_hex": "43 68 49 00 ff c0 00 00 00 00 00 00 00 00 00 00 ff c0 00 00 ff c0 00 00 ff c0 00 00 ff c0 00 00 ff c0 00 00 02 00 00 00 00",
+      "observation": "avant vidange manuelle, interprétation non validée"
+    },
+    {
+      "ref": "86/0",
+      "status": 0,
+      "type": 228,
+      "version": 1,
+      "size": 6,
+      "data_hex": "00 02 00 00 00 00",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "86/1",
+      "status": 0,
+      "type": 227,
+      "version": 1,
+      "size": 4,
+      "data_hex": "01 00 3c 01",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "86/2",
+      "status": 0,
+      "type": 229,
+      "version": 2,
+      "size": 7,
+      "data_hex": "00 00 01 51 80 00 05",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "86/3",
+      "status": 0,
+      "type": 258,
+      "version": 1,
+      "size": 2,
+      "data_hex": "00 00",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "86/4",
+      "status": 0,
+      "type": 268,
+      "version": 1,
+      "size": 10,
+      "data_hex": "00 02 00 01 51 80 00 01 51 80",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "86/7",
+      "status": 0,
+      "type": 303,
+      "version": 1,
+      "size": 7,
+      "data_hex": "01 00 02 42 c8 00 00",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "86/8",
+      "status": 0,
+      "type": 303,
+      "version": 1,
+      "size": 7,
+      "data_hex": "08 00 02 00 00 00 00",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "87/9",
+      "status": 0,
+      "type": 602,
+      "version": 1,
+      "size": 6,
+      "data_hex": "00 02 00 01 00 00",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "87/69",
+      "status": 0,
+      "type": 256,
+      "version": 2,
+      "size": 41,
+      "data_hex": "43 69 23 c0 ff c0 00 00 00 00 00 00 00 00 00 00 ff c0 00 00 ff c0 00 00 ff c0 00 00 ff c0 00 00 ff c0 00 00 02 00 00 00 00",
+      "observation": "série après déclenchement manuel, pas de décodage opérationnel fiable"
+    },
+    {
+      "ref": "90/0",
+      "status": 0,
+      "type": 237,
+      "version": 4,
+      "size": 33,
+      "data_hex": "00 00 07 00 01 00 01 00 00 3c 23 d7 0a 3e 19 99 9a 3e b3 33 33 3e e6 66 66 3f 00 00 00 00 0a 00 00",
+      "observation": "seuils confirmés par écran GO"
+    },
+    {
+      "ref": "90/3",
+      "status": 0,
+      "type": 265,
+      "version": 1,
+      "size": 13,
+      "data_hex": "3c e6 66 31 00 00 01 00 00 c0 00 00 00",
+      "observation": "candidat niveau, premier float32 0,028125 m ; écran GO 0,02 m à un autre instant"
+    },
+    {
+      "ref": "91/1",
+      "status": 0,
+      "type": 259,
+      "version": 1,
+      "size": 3,
+      "data_hex": "01 05 02",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "91/2",
+      "status": 0,
+      "type": 380,
+      "version": 1,
+      "size": 9,
+      "data_hex": "01 00 00 15 18 00 00 07 08",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "92/0",
+      "status": 0,
+      "type": 246,
+      "version": 1,
+      "size": 42,
+      "data_hex": "02 07 0c 02 00 08 00 2d 00 68 00 00 ff ff 00 00 00 00 00 00 00 19 00 01 00 0c 00 7e 02 b0 00 00 00 00 00 0c 00 21 20 22 08 08",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "92/1",
+      "status": 0,
+      "type": 284,
+      "version": 1,
+      "size": 2,
+      "data_hex": "00 00",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "92/2",
+      "status": 0,
+      "type": 284,
+      "version": 1,
+      "size": 2,
+      "data_hex": "00 00",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "92/3",
+      "status": 0,
+      "type": 284,
+      "version": 1,
+      "size": 2,
+      "data_hex": "00 00",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "94/0",
+      "status": 0,
+      "type": 264,
+      "version": 1,
+      "size": 2,
+      "data_hex": "01 00",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "94/1",
+      "status": 0,
+      "type": 267,
+      "version": 1,
+      "size": 2,
+      "data_hex": "00 01",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "94/2",
+      "status": 0,
+      "type": 269,
+      "version": 1,
+      "size": 3,
+      "data_hex": "00 00 00",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "94/3",
+      "status": 0,
+      "type": 269,
+      "version": 1,
+      "size": 7,
+      "data_hex": "00 00 04 00 00 00 00",
+      "observation": "objet répondant ; signification non établie"
+    },
+    {
+      "ref": "93/1",
+      "status": 0,
+      "type": 248,
+      "version": 2,
+      "size": 28,
+      "data_hex": "00 00 82 7a 00 00 00 02 00 09 a8 ee 00 00 00 1c 00 00 00 08 00 00 00 f8 06 fd c0 55",
+      "observation": "capture finale P1, comparée à GO : 33402 départs, 175 h 51 min, dernier cycle 8 s"
+    },
+    {
+      "ref": "93/2",
+      "status": 0,
+      "type": 248,
+      "version": 2,
+      "size": 28,
+      "data_hex": "00 00 31 41 00 00 00 00 00 0d 39 98 00 00 00 00 00 00 00 00 00 00 00 f8 06 fd c0 55",
+      "observation": "capture finale P2 ; mêmes offsets, pas de comparaison indépendante"
+    }
+  ],
+  "additional_probe_results": [
+    {
+      "requested": "93/0-20",
+      "supported": [
+        "93/0",
+        "93/1",
+        "93/2"
+      ],
+      "unsupported_count": 18
+    },
+    {
+      "requested": "93/280-304",
+      "supported": [],
+      "unsupported_count": 25
+    },
+    {
+      "requested": "87/0-20 87/67-69",
+      "supported": [
+        "87/1",
+        "87/4",
+        "87/5",
+        "87/6",
+        "87/7",
+        "87/8",
+        "87/9",
+        "87/67",
+        "87/68",
+        "87/69"
+      ],
+      "unsupported_count": 14
+    }
+  ]
+}

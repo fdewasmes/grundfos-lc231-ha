@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Grundfos LC231",
+        "description": "Disconnect Grundfos GO Remote before setup. This integration is read-only.",
+        "data": {"address": "Bluetooth MAC address", "interval_seconds": "Polling interval (seconds)"}
+      }
+    },
+    "error": {"invalid_address": "Invalid Bluetooth MAC address.", "cannot_connect": "Device not detected by a connectable Bluetooth adapter."},
+    "abort": {"already_configured": "This controller is already configured."}
+  },
+  "options": {
+    "step": {"init": {"title": "Polling", "data": {"interval_seconds": "Polling interval (seconds)"}}}
+  }
+}

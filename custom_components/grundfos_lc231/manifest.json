@@ -1,0 +1,16 @@
+{
+  "domain": "grundfos_lc231",
+  "name": "Grundfos LC231",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth"
+  ],
+  "documentation": "https://github.com/83noit/grundfos-ble/blob/main/docs/protocol.md",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": [
+    "grundfos-ble==0.6.0"
+  ],
+  "version": "0.1.1"
+}

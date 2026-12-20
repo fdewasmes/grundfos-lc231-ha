@@ -1,0 +1,5 @@
+DOMAIN = "grundfos_lc231"
+DEFAULT_INTERVAL = 60
+MIN_INTERVAL = 30
+MAX_INTERVAL = 600
+CONF_INTERVAL = "interval_seconds"

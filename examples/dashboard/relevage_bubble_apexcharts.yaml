@@ -1,0 +1,398 @@
+# Vue Relevage - Bubble Card 3.4.3 + ApexCharts 3.2.0.
+# Indicateurs regroupes, espace avant la premiere ligne, affichage hors ligne explicite.
+# Petits pictogrammes pompe : chronometre = dernier cycle ; courbe = moyenne 7 j.
+type: vertical-stack
+cards:
+- type: grid
+  columns: 2
+  square: false
+  cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.grundfos_lc231_niveau
+    name: Niveau cuve
+    icon: mdi:waves
+    state_content: '{{ ''%0.2f'' | format(states(''sensor.grundfos_lc231_niveau'') | float(0)) | replace(''.'', '','') ~ ''
+      cm'' if is_number(states(''sensor.grundfos_lc231_niveau'')) else ''Indisponible'' }}'
+    scrolling_effect: false
+    button_action:
+      tap_action:
+        action: more-info
+    tap_action:
+      action: more-info
+    styles: |
+      :host {
+        padding: 10px 6px 0;
+        box-sizing: border-box;
+      }
+
+      .bubble-button-card-container {
+        background: {{ 'rgba(72,149,217,0.17)' if is_number(states('sensor.grundfos_lc231_niveau')) else 'rgba(148,163,184,0.15)' }} !important;
+      }
+      .bubble-icon { color: {{ '#4895d9' if is_number(states('sensor.grundfos_lc231_niveau')) else '#94a3b8' }} !important; }
+      .bubble-state { font-size: 15px !important; font-weight: 600; }
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: binary_sensor.grundfos_lc231_alarme
+    name: État LC231
+    icon: '{{ ''mdi:shield-alert'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''on'') else ''mdi:alert'' if is_state(''binary_sensor.grundfos_lc231_avertissement'',''on'')
+      else ''mdi:shield-check'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''off'') and is_state(''binary_sensor.grundfos_lc231_avertissement'',''off'')
+      else ''mdi:bluetooth-off'' }}'
+    state_content: '{{ ''Alarme'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''on'') else ''Avertissement'' if is_state(''binary_sensor.grundfos_lc231_avertissement'',''on'')
+      else ''OK'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''off'') and is_state(''binary_sensor.grundfos_lc231_avertissement'',''off'')
+      else ''Hors ligne'' }}'
+    scrolling_effect: false
+    button_action:
+      tap_action:
+        action: more-info
+    tap_action:
+      action: more-info
+    styles: |
+      :host {
+        padding: 10px 6px 0;
+        box-sizing: border-box;
+      }
+
+      .bubble-button-card-container {
+        background: {{ 'rgba(239,68,68,0.30)' if is_state('binary_sensor.grundfos_lc231_alarme','on') else 'rgba(230,154,54,0.26)' if is_state('binary_sensor.grundfos_lc231_avertissement','on') else 'rgba(34,160,107,0.16)' if is_state('binary_sensor.grundfos_lc231_alarme','off') and is_state('binary_sensor.grundfos_lc231_avertissement','off') else 'rgba(148,163,184,0.15)' }} !important;
+      }
+      .bubble-icon {
+        color: {{ '#ef4444' if is_state('binary_sensor.grundfos_lc231_alarme','on') else '#e69a36' if is_state('binary_sensor.grundfos_lc231_avertissement','on') else '#22c55e' if is_state('binary_sensor.grundfos_lc231_alarme','off') and is_state('binary_sensor.grundfos_lc231_avertissement','off') else '#94a3b8' }} !important;
+      }
+      .bubble-state {
+        color: {{ '#ef4444' if is_state('binary_sensor.grundfos_lc231_alarme','on') else '#e69a36' if is_state('binary_sensor.grundfos_lc231_avertissement','on') else '#22c55e' if is_state('binary_sensor.grundfos_lc231_alarme','off') and is_state('binary_sensor.grundfos_lc231_avertissement','off') else '#94a3b8' }} !important;
+        font-weight: 600;
+      }
+      .bubble-sub-button-1 { color: {{ '#ef4444' if is_state('binary_sensor.grundfos_lc231_alarme','on') else '#22c55e' if is_state('binary_sensor.grundfos_lc231_alarme','off') else '#94a3b8' }} !important; }
+      .bubble-sub-button-2 { color: {{ '#e69a36' if is_state('binary_sensor.grundfos_lc231_avertissement','on') else '#22c55e' if is_state('binary_sensor.grundfos_lc231_avertissement','off') else '#94a3b8' }} !important; }
+    sub_button:
+      main:
+      - entity: binary_sensor.grundfos_lc231_alarme
+        name: Alarme
+        icon: mdi:alarm-light-outline
+        show_icon: true
+        show_name: false
+        show_background: true
+        state_background: false
+        tap_action:
+          action: more-info
+      - entity: binary_sensor.grundfos_lc231_avertissement
+        name: Avertissement
+        icon: mdi:alert-outline
+        show_icon: true
+        show_name: false
+        show_background: true
+        state_background: false
+        tap_action:
+          action: more-info
+- type: grid
+  columns: 2
+  square: false
+  cards:
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.grundfos_lc231_relevage_p1_heure
+    name: Pompe 1
+    icon: mdi:pump
+    state_content: '{{ states(''sensor.grundfos_lc231_relevage_p1_heure'') | int(0) ~ '' cette h'' if is_number(states(''sensor.grundfos_lc231_relevage_p1_heure''))
+      else ''Indisponible'' }}'
+    scrolling_effect: false
+    button_action:
+      tap_action:
+        action: more-info
+    tap_action:
+      action: more-info
+    styles: |
+      :host {
+        padding: 0 6px;
+        box-sizing: border-box;
+      }
+
+      .bubble-button-card-container {
+        background: {{ 'rgba(34,160,107,0.16)' if is_number(states('sensor.grundfos_lc231_relevage_p1_heure')) else 'rgba(148,163,184,0.15)' }} !important;
+      }
+      .bubble-icon {
+        color: {{ '#22a06b' if is_number(states('sensor.grundfos_lc231_relevage_p1_heure')) else '#94a3b8' }} !important;
+      }
+      .bubble-state { font-size: 15px !important; font-weight: 600; }
+      .bubble-sub-button-1 { color: #22a06b !important; }
+      .bubble-sub-button-2 { color: var(--secondary-text-color) !important; }
+    sub_button:
+      main:
+      - entity: sensor.grundfos_lc231_p1_dernier_cycle
+        name: Dernier cycle
+        icon: mdi:timer-outline
+        show_icon: true
+        show_name: false
+        state_content: '{{ ((''%.0f'' | format(states(''sensor.grundfos_lc231_p1_dernier_cycle'') | float(0))) | replace(''.'',
+          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p1_dernier_cycle'')) else ''—'' }}'
+        show_background: false
+        state_background: false
+        tap_action:
+          action: more-info
+      - entity: sensor.grundfos_lc231_p1_duree_moyenne_7j
+        name: Moyenne 7 jours
+        icon: mdi:chart-line
+        show_icon: true
+        show_name: false
+        state_content: '{{ ((''%.1f'' | format(states(''sensor.grundfos_lc231_p1_duree_moyenne_7j'') | float(0))) | replace(''.'',
+          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p1_duree_moyenne_7j'')) else ''—'' }}'
+        show_background: false
+        state_background: false
+        tap_action:
+          action: more-info
+  - type: custom:bubble-card
+    card_type: button
+    button_type: state
+    entity: sensor.grundfos_lc231_relevage_p2_heure
+    name: Pompe 2
+    icon: mdi:pump
+    state_content: '{{ states(''sensor.grundfos_lc231_relevage_p2_heure'') | int(0) ~ '' cette h'' if is_number(states(''sensor.grundfos_lc231_relevage_p2_heure''))
+      else ''Indisponible'' }}'
+    scrolling_effect: false
+    button_action:
+      tap_action:
+        action: more-info
+    tap_action:
+      action: more-info
+    styles: |
+      :host {
+        padding: 0 6px;
+        box-sizing: border-box;
+      }
+
+      .bubble-button-card-container {
+        background: {{ 'rgba(230,154,54,0.16)' if is_number(states('sensor.grundfos_lc231_relevage_p2_heure')) else 'rgba(148,163,184,0.15)' }} !important;
+      }
+      .bubble-icon {
+        color: {{ '#e69a36' if is_number(states('sensor.grundfos_lc231_relevage_p2_heure')) else '#94a3b8' }} !important;
+      }
+      .bubble-state { font-size: 15px !important; font-weight: 600; }
+      .bubble-sub-button-1 { color: #e69a36 !important; }
+      .bubble-sub-button-2 { color: var(--secondary-text-color) !important; }
+    sub_button:
+      main:
+      - entity: sensor.grundfos_lc231_p2_dernier_cycle
+        name: Dernier cycle
+        icon: mdi:timer-outline
+        show_icon: true
+        show_name: false
+        state_content: '{{ ((''%.0f'' | format(states(''sensor.grundfos_lc231_p2_dernier_cycle'') | float(0))) | replace(''.'',
+          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p2_dernier_cycle'')) else ''—'' }}'
+        show_background: false
+        state_background: false
+        tap_action:
+          action: more-info
+      - entity: sensor.grundfos_lc231_p2_duree_moyenne_7j
+        name: Moyenne 7 jours
+        icon: mdi:chart-line
+        show_icon: true
+        show_name: false
+        state_content: '{{ ((''%.1f'' | format(states(''sensor.grundfos_lc231_p2_duree_moyenne_7j'') | float(0))) | replace(''.'',
+          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p2_duree_moyenne_7j'')) else ''—'' }}'
+        show_background: false
+        state_background: false
+        tap_action:
+          action: more-info
+- type: custom:apexcharts-card
+  graph_span: 6h
+  header:
+    show: true
+    title: Niveau et démarrages · 6 h
+    show_states: false
+  apex_config:
+    chart:
+      height: 165
+    legend:
+      show: true
+    tooltip:
+      shared: false
+    xaxis:
+      labels:
+        format: HH:mm
+        style:
+          fontSize: 10px
+  yaxis:
+  - id: niveau
+    min: 0
+    decimals: 0
+  - id: cycles
+    opposite: true
+    min: 0
+    decimals: 0
+  series:
+  - entity: sensor.grundfos_lc231_niveau
+    name: Niveau
+    unit: cm
+    yaxis_id: niveau
+    type: line
+    stroke_width: 2
+    curve: straight
+    color: '#4895d9'
+    extend_to: false
+  - entity: sensor.grundfos_lc231_p1_demarrages_intervalle
+    name: Pompe 1
+    yaxis_id: cycles
+    type: column
+    color: '#22a06b'
+    group_by:
+      duration: 5min
+      func: sum
+      fill: 'null'
+  - entity: sensor.grundfos_lc231_p2_demarrages_intervalle
+    name: Pompe 2
+    yaxis_id: cycles
+    type: column
+    color: '#e69a36'
+    group_by:
+      duration: 5min
+      func: sum
+      fill: 'null'
+- type: grid
+  columns: 2
+  square: false
+  cards:
+  - type: custom:apexcharts-card
+    graph_span: 24h
+    header:
+      show: true
+      title: Démarrages / h · 24 h
+      show_states: false
+    apex_config:
+      chart:
+        height: 125
+        stacked: true
+      legend:
+        show: true
+        fontSize: 10px
+      xaxis:
+        labels:
+          format: HH:mm
+          style:
+            fontSize: 10px
+          hideOverlappingLabels: true
+    yaxis:
+    - min: 0
+      decimals: 0
+    series:
+    - entity: sensor.grundfos_lc231_p1_demarrages_total
+      name: P1
+      color: '#22a06b'
+      type: column
+      statistics:
+        type: change
+        period: hour
+        align: middle
+    - entity: sensor.grundfos_lc231_p2_demarrages_total
+      name: P2
+      color: '#e69a36'
+      type: column
+      statistics:
+        type: change
+        period: hour
+        align: middle
+  - type: custom:apexcharts-card
+    graph_span: 14d
+    header:
+      show: true
+      title: Démarrages / j · 14 j
+      show_states: false
+    apex_config:
+      chart:
+        height: 125
+        stacked: true
+      legend:
+        show: true
+        fontSize: 10px
+      xaxis:
+        labels:
+          format: dd/MM
+          style:
+            fontSize: 10px
+          hideOverlappingLabels: true
+    yaxis:
+    - min: 0
+      decimals: 0
+    series:
+    - entity: sensor.grundfos_lc231_p1_demarrages_total
+      name: P1
+      color: '#22a06b'
+      type: column
+      statistics:
+        type: change
+        period: day
+        align: middle
+    - entity: sensor.grundfos_lc231_p2_demarrages_total
+      name: P2
+      color: '#e69a36'
+      type: column
+      statistics:
+        type: change
+        period: day
+        align: middle
+- type: custom:apexcharts-card
+  graph_span: 30d
+  header:
+    show: true
+    title: Performance · durée des cycles (30 j)
+    show_states: false
+  apex_config:
+    chart:
+      height: 155
+    markers:
+      size:
+      - 3
+      - 3
+      - 0
+      - 0
+    legend:
+      show: true
+      fontSize: 10px
+    xaxis:
+      labels:
+        format: dd/MM
+        style:
+          fontSize: 10px
+  yaxis:
+  - min: 0
+    decimals: 0
+  series:
+  - entity: sensor.grundfos_lc231_p1_duree_cycle_observe
+    name: P1 · cycle/groupe
+    unit: s
+    color: '#22a06b'
+    type: line
+    stroke_width: 0
+    extend_to: false
+  - entity: sensor.grundfos_lc231_p2_duree_cycle_observe
+    name: P2 · cycle/groupe
+    unit: s
+    color: '#e69a36'
+    type: line
+    stroke_width: 0
+    extend_to: false
+  - entity: sensor.grundfos_lc231_p1_duree_moyenne_7j
+    name: P1 · tendance 7 j
+    unit: s
+    color: '#22a06b'
+    type: line
+    stroke_width: 3
+    curve: straight
+    extend_to: false
+    statistics:
+      type: mean
+      period: hour
+  - entity: sensor.grundfos_lc231_p2_duree_moyenne_7j
+    name: P2 · tendance 7 j
+    unit: s
+    color: '#e69a36'
+    type: line
+    stroke_width: 3
+    curve: straight
+    extend_to: false
+    statistics:
+      type: mean
+      period: hour

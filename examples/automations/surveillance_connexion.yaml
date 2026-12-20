@@ -1,0 +1,38 @@
+# Replace notify.mobile_app_mon_iphone with your own action.
+alias: RELEVAGE - Surveillance connexion
+triggers:
+  - trigger: state
+    entity_id: sensor.grundfos_lc231_niveau
+    to: "unavailable"
+    for: "00:05:00"
+    id: perte
+  - trigger: state
+    entity_id: sensor.grundfos_lc231_niveau
+    from: "unavailable"
+    id: retour
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: perte
+        sequence:
+          - action: notify.mobile_app_mon_iphone
+            data:
+              title: "⚠️ Relevage hors ligne"
+              message: >
+                Le LC231 est inaccessible depuis
+                plus de 5 minutes. Supervision interrompue.
+      - conditions:
+          - condition: trigger
+            id: retour
+          - condition: template
+            value_template: >
+              {{ is_number(trigger.to_state.state)
+                 and (as_timestamp(trigger.to_state.last_changed)
+                 - as_timestamp(trigger.from_state.last_changed)) >= 300 }}
+        sequence:
+          - action: notify.mobile_app_mon_iphone
+            data:
+              title: "✅ Relevage reconnecté"
+              message: La supervision du LC231 est rétablie.
+mode: single
