@@ -1,6 +1,6 @@
-# Vue Relevage - Bubble Card 3.4.3 + ApexCharts 3.2.0.
-# Indicateurs regroupes, espace avant la premiere ligne, affichage hors ligne explicite.
-# Petits pictogrammes pompe : chronometre = dernier cycle ; courbe = moyenne 7 j.
+# Lifting Station View - Bubble Card 3.4.3 + ApexCharts 3.2.0.
+# Grouped indicators, top spacing, explicit offline state.
+# Pump icons: stopwatch = last run; chart = seven-day average.
 type: vertical-stack
 cards:
 - type: grid
@@ -11,10 +11,10 @@ cards:
     card_type: button
     button_type: state
     entity: sensor.grundfos_lc231_niveau
-    name: Niveau cuve
+    name: Tank level
     icon: mdi:waves
-    state_content: '{{ ''%0.2f'' | format(states(''sensor.grundfos_lc231_niveau'') | float(0)) | replace(''.'', '','') ~ ''
-      cm'' if is_number(states(''sensor.grundfos_lc231_niveau'')) else ''Indisponible'' }}'
+    state_content: '{{ ''%0.2f'' | format(states(''sensor.grundfos_lc231_niveau'') | float(0)) ~ ''
+      cm'' if is_number(states(''sensor.grundfos_lc231_niveau'')) else ''Unavailable'' }}'
     scrolling_effect: false
     button_action:
       tap_action:
@@ -36,13 +36,13 @@ cards:
     card_type: button
     button_type: state
     entity: binary_sensor.grundfos_lc231_alarme
-    name: État LC231
+    name: LC231 status
     icon: '{{ ''mdi:shield-alert'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''on'') else ''mdi:alert'' if is_state(''binary_sensor.grundfos_lc231_avertissement'',''on'')
       else ''mdi:shield-check'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''off'') and is_state(''binary_sensor.grundfos_lc231_avertissement'',''off'')
       else ''mdi:bluetooth-off'' }}'
-    state_content: '{{ ''Alarme'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''on'') else ''Avertissement'' if is_state(''binary_sensor.grundfos_lc231_avertissement'',''on'')
+    state_content: '{{ ''Alarm'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''on'') else ''Warning'' if is_state(''binary_sensor.grundfos_lc231_avertissement'',''on'')
       else ''OK'' if is_state(''binary_sensor.grundfos_lc231_alarme'',''off'') and is_state(''binary_sensor.grundfos_lc231_avertissement'',''off'')
-      else ''Hors ligne'' }}'
+      else ''Offline'' }}'
     scrolling_effect: false
     button_action:
       tap_action:
@@ -70,7 +70,7 @@ cards:
     sub_button:
       main:
       - entity: binary_sensor.grundfos_lc231_alarme
-        name: Alarme
+        name: Alarm
         icon: mdi:alarm-light-outline
         show_icon: true
         show_name: false
@@ -79,7 +79,7 @@ cards:
         tap_action:
           action: more-info
       - entity: binary_sensor.grundfos_lc231_avertissement
-        name: Avertissement
+        name: Warning
         icon: mdi:alert-outline
         show_icon: true
         show_name: false
@@ -95,10 +95,10 @@ cards:
     card_type: button
     button_type: state
     entity: sensor.grundfos_lc231_relevage_p1_heure
-    name: Pompe 1
+    name: Pump 1
     icon: mdi:pump
-    state_content: '{{ states(''sensor.grundfos_lc231_relevage_p1_heure'') | int(0) ~ '' cette h'' if is_number(states(''sensor.grundfos_lc231_relevage_p1_heure''))
-      else ''Indisponible'' }}'
+    state_content: '{{ states(''sensor.grundfos_lc231_relevage_p1_heure'') | int(0) ~ '' this hour'' if is_number(states(''sensor.grundfos_lc231_relevage_p1_heure''))
+      else ''Unavailable'' }}'
     scrolling_effect: false
     button_action:
       tap_action:
@@ -123,23 +123,21 @@ cards:
     sub_button:
       main:
       - entity: sensor.grundfos_lc231_p1_dernier_cycle
-        name: Dernier cycle
+        name: Last run
         icon: mdi:timer-outline
         show_icon: true
         show_name: false
-        state_content: '{{ ((''%.0f'' | format(states(''sensor.grundfos_lc231_p1_dernier_cycle'') | float(0))) | replace(''.'',
-          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p1_dernier_cycle'')) else ''—'' }}'
+        state_content: '{{ ((''%.0f'' | format(states(''sensor.grundfos_lc231_p1_dernier_cycle'') | float(0)))) + '' s'' if is_number(states(''sensor.grundfos_lc231_p1_dernier_cycle'')) else ''—'' }}'
         show_background: false
         state_background: false
         tap_action:
           action: more-info
       - entity: sensor.grundfos_lc231_p1_duree_moyenne_7j
-        name: Moyenne 7 jours
+        name: 7-day mean
         icon: mdi:chart-line
         show_icon: true
         show_name: false
-        state_content: '{{ ((''%.1f'' | format(states(''sensor.grundfos_lc231_p1_duree_moyenne_7j'') | float(0))) | replace(''.'',
-          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p1_duree_moyenne_7j'')) else ''—'' }}'
+        state_content: '{{ ((''%.1f'' | format(states(''sensor.grundfos_lc231_p1_duree_moyenne_7j'') | float(0)))) + '' s'' if is_number(states(''sensor.grundfos_lc231_p1_duree_moyenne_7j'')) else ''—'' }}'
         show_background: false
         state_background: false
         tap_action:
@@ -148,10 +146,10 @@ cards:
     card_type: button
     button_type: state
     entity: sensor.grundfos_lc231_relevage_p2_heure
-    name: Pompe 2
+    name: Pump 2
     icon: mdi:pump
-    state_content: '{{ states(''sensor.grundfos_lc231_relevage_p2_heure'') | int(0) ~ '' cette h'' if is_number(states(''sensor.grundfos_lc231_relevage_p2_heure''))
-      else ''Indisponible'' }}'
+    state_content: '{{ states(''sensor.grundfos_lc231_relevage_p2_heure'') | int(0) ~ '' this hour'' if is_number(states(''sensor.grundfos_lc231_relevage_p2_heure''))
+      else ''Unavailable'' }}'
     scrolling_effect: false
     button_action:
       tap_action:
@@ -176,23 +174,21 @@ cards:
     sub_button:
       main:
       - entity: sensor.grundfos_lc231_p2_dernier_cycle
-        name: Dernier cycle
+        name: Last run
         icon: mdi:timer-outline
         show_icon: true
         show_name: false
-        state_content: '{{ ((''%.0f'' | format(states(''sensor.grundfos_lc231_p2_dernier_cycle'') | float(0))) | replace(''.'',
-          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p2_dernier_cycle'')) else ''—'' }}'
+        state_content: '{{ ((''%.0f'' | format(states(''sensor.grundfos_lc231_p2_dernier_cycle'') | float(0)))) + '' s'' if is_number(states(''sensor.grundfos_lc231_p2_dernier_cycle'')) else ''—'' }}'
         show_background: false
         state_background: false
         tap_action:
           action: more-info
       - entity: sensor.grundfos_lc231_p2_duree_moyenne_7j
-        name: Moyenne 7 jours
+        name: 7-day mean
         icon: mdi:chart-line
         show_icon: true
         show_name: false
-        state_content: '{{ ((''%.1f'' | format(states(''sensor.grundfos_lc231_p2_duree_moyenne_7j'') | float(0))) | replace(''.'',
-          '','')) + '' s'' if is_number(states(''sensor.grundfos_lc231_p2_duree_moyenne_7j'')) else ''—'' }}'
+        state_content: '{{ ((''%.1f'' | format(states(''sensor.grundfos_lc231_p2_duree_moyenne_7j'') | float(0)))) + '' s'' if is_number(states(''sensor.grundfos_lc231_p2_duree_moyenne_7j'')) else ''—'' }}'
         show_background: false
         state_background: false
         tap_action:
@@ -201,7 +197,7 @@ cards:
   graph_span: 6h
   header:
     show: true
-    title: Niveau et démarrages · 6 h
+    title: Level and starts · 6 h
     show_states: false
   apex_config:
     chart:
@@ -225,7 +221,7 @@ cards:
     decimals: 0
   series:
   - entity: sensor.grundfos_lc231_niveau
-    name: Niveau
+    name: Level
     unit: cm
     yaxis_id: niveau
     type: line
@@ -234,7 +230,7 @@ cards:
     color: '#4895d9'
     extend_to: false
   - entity: sensor.grundfos_lc231_p1_demarrages_intervalle
-    name: Pompe 1
+    name: Pump 1
     yaxis_id: cycles
     type: column
     color: '#22a06b'
@@ -243,7 +239,7 @@ cards:
       func: sum
       fill: 'null'
   - entity: sensor.grundfos_lc231_p2_demarrages_intervalle
-    name: Pompe 2
+    name: Pump 2
     yaxis_id: cycles
     type: column
     color: '#e69a36'
@@ -259,7 +255,7 @@ cards:
     graph_span: 24h
     header:
       show: true
-      title: Démarrages / h · 24 h
+      title: Starts / h · 24 h
       show_states: false
     apex_config:
       chart:
@@ -298,7 +294,7 @@ cards:
     graph_span: 14d
     header:
       show: true
-      title: Démarrages / j · 14 j
+      title: Starts / day · 14 d
       show_states: false
     apex_config:
       chart:
@@ -337,7 +333,7 @@ cards:
   graph_span: 30d
   header:
     show: true
-    title: Performance · durée des cycles (30 j)
+    title: Performance · run duration (30 d)
     show_states: false
   apex_config:
     chart:
@@ -361,21 +357,21 @@ cards:
     decimals: 0
   series:
   - entity: sensor.grundfos_lc231_p1_duree_cycle_observe
-    name: P1 · cycle/groupe
+    name: P1 · cycle/group
     unit: s
     color: '#22a06b'
     type: line
     stroke_width: 0
     extend_to: false
   - entity: sensor.grundfos_lc231_p2_duree_cycle_observe
-    name: P2 · cycle/groupe
+    name: P2 · cycle/group
     unit: s
     color: '#e69a36'
     type: line
     stroke_width: 0
     extend_to: false
   - entity: sensor.grundfos_lc231_p1_duree_moyenne_7j
-    name: P1 · tendance 7 j
+    name: P1 · 7-day trend
     unit: s
     color: '#22a06b'
     type: line
@@ -386,7 +382,7 @@ cards:
       type: mean
       period: hour
   - entity: sensor.grundfos_lc231_p2_duree_moyenne_7j
-    name: P2 · tendance 7 j
+    name: P2 · 7-day trend
     unit: s
     color: '#e69a36'
     type: line

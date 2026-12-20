@@ -1,101 +1,100 @@
-# A coller dans une carte manuelle. Uniquement des cartes natives.
+# Paste into a manual card. Uses only native Home Assistant cards.
 type: vertical-stack
 cards:
   - type: entities
-    title: Pompe de relevage
+    title: Lifting station
     show_header_toggle: false
     entities:
       - entity: sensor.grundfos_lc231_niveau
-        name: Niveau d'eau
+        name: Water level
       - entity: binary_sensor.grundfos_lc231_alarme
-        name: Alarme générale
+        name: General alarm
       - entity: binary_sensor.grundfos_lc231_avertissement
-        name: Avertissement
+        name: Warning
       - entity: sensor.grundfos_lc231_energie
-        name: Énergie totale
+        name: Total energy
   - type: history-graph
-    title: Niveau d'eau
+    title: Water level
     hours_to_show: 6
     entities:
       - sensor.grundfos_lc231_niveau
   - type: history-graph
-    title: Démarrages détectés
+    title: Detected starts
     hours_to_show: 6
     entities:
       - sensor.grundfos_lc231_p1_demarrages_intervalle
       - sensor.grundfos_lc231_p2_demarrages_intervalle
   - type: markdown
     content: >-
-      Les colonnes indiquent les démarrages détectés entre deux lectures BLE,
-      pas l'heure exacte de démarrage. Plusieurs cycles peuvent apparaître
-      dans une même colonne.
+      Columns show starts detected between BLE polls, not the exact start
+      times. Several cycles may appear in a single column.
   - type: entities
-    title: Pompe 1
+    title: Pump 1
     show_header_toggle: false
     entities:
       - entity: sensor.grundfos_lc231_p1_dernier_cycle
-        name: Dernier cycle
+        name: Last run
       - entity: sensor.grundfos_lc231_p1_duree_moyenne_7j
-        name: Moyenne des cycles observés sur 7 jours
+        name: Seven-day observed mean
       - entity: sensor.grundfos_lc231_p1_duree_moyenne
-        name: Durée moyenne historique
+        name: Lifetime mean run duration
       - entity: sensor.grundfos_lc231_p1_duree_totale
-        name: Temps total de fonctionnement
+        name: Total operating time
       - entity: sensor.grundfos_lc231_p1_demarrages_total
-        name: Démarrages cumulés
+        name: Cumulative starts
       - entity: sensor.grundfos_lc231_p1_energie
-        name: Énergie cumulée
+        name: Cumulative energy
   - type: entities
-    title: Pompe 2
+    title: Pump 2
     show_header_toggle: false
     entities:
       - entity: sensor.grundfos_lc231_p2_dernier_cycle
-        name: Dernier cycle
+        name: Last run
       - entity: sensor.grundfos_lc231_p2_duree_moyenne_7j
-        name: Moyenne des cycles observés sur 7 jours
+        name: Seven-day observed mean
       - entity: sensor.grundfos_lc231_p2_duree_moyenne
-        name: Durée moyenne historique
+        name: Lifetime mean run duration
       - entity: sensor.grundfos_lc231_p2_duree_totale
-        name: Temps total de fonctionnement
+        name: Total operating time
       - entity: sensor.grundfos_lc231_p2_demarrages_total
-        name: Démarrages cumulés
+        name: Cumulative starts
       - entity: sensor.grundfos_lc231_p2_energie
-        name: Énergie cumulée
+        name: Cumulative energy
   - type: history-graph
-    title: Évolution du dernier cycle (secondes)
+    title: Last run duration over time (seconds)
     hours_to_show: 168
     entities:
       - sensor.grundfos_lc231_p1_dernier_cycle
       - sensor.grundfos_lc231_p2_dernier_cycle
   - type: history-graph
-    title: Moyenne des cycles observés sur 7 jours
+    title: Seven-day observed mean
     hours_to_show: 168
     entities:
       - sensor.grundfos_lc231_p1_duree_moyenne_7j
       - sensor.grundfos_lc231_p2_duree_moyenne_7j
   - type: statistics-graph
-    title: Démarrages par heure
+    title: Starts per hour
     chart_type: bar
     period: hour
     days_to_show: 1
     stat_types: [change]
     entities:
       - entity: sensor.grundfos_lc231_p1_demarrages_total
-        name: Pompe 1
+        name: Pump 1
         color: '#22a06b'
       - entity: sensor.grundfos_lc231_p2_demarrages_total
-        name: Pompe 2
+        name: Pump 2
         color: '#e69a36'
   - type: statistics-graph
-    title: Démarrages par jour
+    title: Starts per day
     chart_type: bar
     period: day
     days_to_show: 14
     stat_types: [change]
     entities:
       - entity: sensor.grundfos_lc231_p1_demarrages_total
-        name: Pompe 1
+        name: Pump 1
         color: '#22a06b'
       - entity: sensor.grundfos_lc231_p2_demarrages_total
-        name: Pompe 2
+        name: Pump 2
         color: '#e69a36'

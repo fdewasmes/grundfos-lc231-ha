@@ -1,21 +1,28 @@
-# Historique
+# Changelog
+
+## Unreleased — English documentation
+
+- Translate the README, protocol notes, validation report, capture metadata,
+  dashboard and notification examples into English.
+- Add an MIT license.
+- Keep the deployed v0.1.1 integration, entity IDs, unique IDs, attribute
+  keys, raw payloads and tests unchanged.
 
 ## 0.1.1 — 2026-12-20
 
-- Énergie cumulée totale et par pompe.
-- Confirmation du compteur cumulé, du temps cumulé et de la dernière durée P1
-  par comparaison avec Grundfos GO.
-- Champs horaires/journaliers bruts non confirmés : retirés de la présentation
-  principale et conservés comme diagnostics désactivés par défaut.
-- Installation et lectures réussies dans HA OS 18.4 / Core 2026.12.2 ;
-  interruption BLE observée et rétablissement après redémarrage de HA.
-- Distribution GitHub de conservation : code du composant inchangé par rapport
-  au ZIP v0.1.1 ; ajout de documentation, captures et outils hors ligne, des
-  exemples de dashboard et de notifications.
+- Total and per-pump cumulative energy.
+- Confirmed P1 cumulative start counter, cumulative operating time and
+  last run duration by comparison with Grundfos GO.
+- Unconfirmed raw hourly/daily fields removed from the main presentation,
+  retained as disabled-by-default diagnostics.
+- Installation and successful reads on HA OS 18.4 / Core 2026.12.2;
+  observed BLE interruption and recovery after restarting HA.
+- Repository archive: component unchanged from the v0.1.1 ZIP; added
+  documentation, captures, offline tools, dashboard and notification examples.
 
 ## 0.1.0 — 2026-12-20
 
-- Première intégration native Home Assistant, GET GENIbus uniquement,
-  configuration par adresse BLE, niveau, seuils, alarmes, compteurs, estimation
-  de durée des cycles et moyenne pondérée sur 7 jours.
-- Premiers tableaux de bord natif et ApexCharts.
+- First native Home Assistant integration: GENIbus GETs only, BLE address
+  configuration, level, thresholds, alarms, counters, cycle-duration
+  estimates and weighted seven-day average.
+- Initial native and ApexCharts dashboards.

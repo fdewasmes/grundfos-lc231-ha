@@ -1,17 +1,17 @@
 # Paste into a new automation in the UI; replace the notification action.
-alias: RELEVAGE - Alarme Grundfos
-description: Notification critique iOS
+alias: LIFTING STATION - Grundfos alarm
+description: iOS critical notification
 triggers:
   - trigger: state
     entity_id: binary_sensor.grundfos_lc231_alarme
     to: "on"
 actions:
-  - action: notify.mobile_app_mon_iphone
+  - action: notify.mobile_app_your_iphone
     data:
-      title: "🚨 Alarme pompe de relevage"
+      title: "🚨 Lifting station alarm"
       message: >
-        Le Grundfos LC231 signale une alarme.
-        Vérifie l'installation.
+        The Grundfos LC231 reports an alarm.
+        Check the installation.
       data:
         push:
           sound:

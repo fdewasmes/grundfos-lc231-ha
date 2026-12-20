@@ -1,49 +1,59 @@
-# Notes de rétro-ingénierie GENIbus sur LC231
+# LC231 GENIbus reverse-engineering notes
 
-## Périmètre et provenance
+## Scope and provenance
 
-Les résultats concernent le contrôleur **LC231/2/1-9,0/DOL/EU**, équipé de deux pompes et d'une sonde de niveau réparée en décembre 2026. La bibliothèque `grundfos-ble==0.6.0` fournit le transport BLE et les primitives GENIbus ; le composant Home Assistant ajoute le décodage spécifique au LC231. Les essais ont été effectués par lecture uniquement, en comparant plusieurs réponses entre elles et avec Grundfos GO Remote. Les captures n'ont pas toutes été effectuées au même instant.
+The results target the **LC231/2/1-9,0/DOL/EU**, with two pumps and a level
+sensor repaired in December 2026. `grundfos-ble==0.6.0` provides the BLE
+transport and GENIbus primitives; the Home Assistant component adds
+LC231-specific decoding. Experiments used reads only, comparing successive
+replies and Grundfos GO Remote readings. Captures are not all simultaneous.
 
-- [Fixtures du 20 décembre](../captures/2026-12-20-genibus.json) : 47 observations, 34 références distinctes ayant répondu, dont 10 trames intégrales (répétitions comprises).
-- [Analyse initiale du 19 décembre](../captures/2026-12-19-historical-analysis.json) : hypothèses historiques ; les anciens intitulés de compteurs journaliers sont à considérer comme non validés.
-- [Décodeur utilisé en production](../custom_components/grundfos_lc231/decoder.py).
-- [Vérificateur hors ligne](../tools/inspect_captures.py).
+- [December 20 fixtures](../captures/2026-12-20-genibus.json): 47 observations,
+  34 distinct responding references, 10 complete frames including repetitions.
+- [December 19 initial analysis](../captures/2026-12-19-historical-analysis.json):
+  historical hypotheses; earlier daily-counter labels are unconfirmed.
+- [Production decoder](../custom_components/grundfos_lc231/decoder.py).
+- [Offline verification tool](../tools/inspect_captures.py).
 
-Seules les trames effectivement conservées portent un champ `frame_hex`. Les autres observations ont uniquement un en-tête d'objet et son `data_hex`, issus du probe. Aucun octet d'une trame manquante n'a été inventé pour compléter une capture.
+Only originally retained complete frames contain `frame_hex`. Other
+observations contain object headers and `data_hex` payloads from the probe.
+No missing frame bytes were fabricated.
 
-## 1. Format observé
+## 1. Observed frame format
 
-Classe de données 10 (hexadécimal `0a`), objets adressés par un ID sur un octet et un sous-ID sur deux octets, en ordre réseau (big-endian). Exemple : `93/1` est une référence d'objet, pas le type de son contenu. Ce mécanisme d'adressage est géré par `ObjectRef` et le GET de la bibliothèque.
+Data class 10 (hex `0a`), objects addressed by a one-byte ID and a two-byte
+big-endian sub-ID. For example, `93/1` is an object reference, not the
+payload type. The library handles this addressing with `ObjectRef` and GET.
 
-Une réponse complète, ici l'objet alarmes sans alarme :
+Complete reply for an alarm object with no active alarm:
 
 ```text
 24 0d f8 e7 0a 09 00 02 3a 01 00 00 02 00 00 dc 50
 │  │  │  │  │  │  │  └───┘ │  └──────┘ └───┘ └───┘
-│  │  │  │  │  │  │   type  ver taille  données CRC
-│  │  │  │  │  │  statut
-│  │  │  │  │  longueur APDU
-│  │  │  │  classe
-│  │  adresses logiques
-│  longueur
-marqueur de réponse
+│  │  │  │  │  │  │   type  ver size    data   CRC
+│  │  │  │  │  │  status
+│  │  │  │  │  APDU length
+│  │  │  │  class
+│  │  logical addresses
+│  length
+response marker
 ```
 
-| Offset de trame | Taille | Signification observée |
+| Frame offset | Size | Observed meaning |
 |---:|---:|---|
-| 0 | 1 | marqueur de réponse `24` |
-| 1 | 1 | longueur : taille totale de la trame moins 4 |
-| 2–3 | 2 | adresses logiques `f8 e7` |
-| 4 | 1 | classe `0a` |
-| 5 | 1 | longueur de l'APDU, hors CRC |
-| 6 | 1 | statut : 0 = réponse OK |
-| 7–8 | 2 | type d'objet (uint16 BE) |
-| 9 | 1 | version du layout |
-| 10–12 | 3 | taille du payload (uint24 BE) |
-| 13… | variable | payload |
-| fin − 2 | 2 | CRC16, big-endian |
+| 0 | 1 | Reply marker `24` |
+| 1 | 1 | Total frame length minus 4 |
+| 2–3 | 2 | Logical addresses `f8 e7` |
+| 4 | 1 | Class `0a` |
+| 5 | 1 | APDU length, excluding CRC |
+| 6 | 1 | Status: 0 = success |
+| 7–8 | 2 | Object type (uint16 BE) |
+| 9 | 1 | Layout version |
+| 10–12 | 3 | Payload size (uint24 BE) |
+| 13… | variable | Payload |
+| end − 2 | 2 | CRC16, big-endian |
 
-Sur ces captures, le calcul du CRC correspond à :
+The observed frames match this CRC calculation:
 
 ```python
 import binascii
@@ -51,34 +61,47 @@ crc = binascii.crc_hqx(frame[1:-2], 0xffff) ^ 0xffff
 assert crc == int.from_bytes(frame[-2:], "big")
 ```
 
-Il s'agit du format des réponses **à un seul objet** observées, non d'une spécification exhaustive du protocole. Les adresses logiques ne sont pas des adresses Bluetooth. Les trames GET émises ne figurent pas dans les captures conservées ; la bibliothèque construit les requêtes. On n'implémente pas une pile GENIbus indépendante et on n'utilise aucun SET.
+This describes the captured **single-object replies**, not an exhaustive
+protocol specification. Logical addresses are not Bluetooth addresses.
+Transmitted GET frames are not retained in the corpus; the upstream library
+constructs requests. No independent GENIbus stack or SET commands are used.
 
-Exemple de refus :
+Example refusal:
 
 ```text
 24 05 f8 e7 0a 01 04 ee 26
 ```
 
-APDU réduite au statut 4. Le contrôleur a répondu mais n'a pas fourni l'objet demandé ; cela ne signifie pas que le Bluetooth est hors service. Un timeout de connexion ou une absence de publicité sont des échecs distincts. L'absence de réponse exploitable sur notre appareil ne prouve pas l'absence de l'objet sur tout LC231.
+The APDU is reduced to status 4. The controller replied but did not provide
+the requested object; that is distinct from a connection timeout or missing
+BLE advertisement. Failure to obtain a usable reply from this unit does
+not prove the object is absent from every LC231.
 
-## 2. Layouts exploités
+## 2. Decoded object layouts
 
-Tous les offsets ci-dessous sont **relatifs au payload**, pas au début de la trame. Les flottants sont IEEE 754 en big-endian. Les versions et tailles sont contrôlées avant le décodage.
+All offsets below are **relative to the payload**, not the frame start.
+Floats use big-endian IEEE 754. Versions and sizes are checked before
+decoding.
 
-### 2.1 Niveau instantané : 90/3, type 265, version 1 (13 octets)
+### 2.1 Instantaneous level: 90/3, type 265, version 1 (13 bytes)
 
 ```text
 3c e6 66 31 00 00 01 00 00 c0 00 00 00
 ```
 
-| Offset | Format | Interprétation |
+| Offset | Format | Interpretation |
 |---:|---|---|
-| 0 | float32 | 0,028125 m environ, soit 2,81 cm |
-| 4–12 | — | non interprété |
+| 0 | float32 | Approximately 0.028125 m, or 2.81 cm |
+| 4–12 | — | Not interpreted |
 
-La comparaison avec GO (environ 0,02–0,03 m pendant les essais) et l'évolution en service ont permis d'adopter ce champ pour la v0.1.1. La mesure GO et la capture ne sont pas strictement simultanées ; la linéarité sur toute la plage n'est pas démontrée. Le code rejette NaN, infinis et valeurs hors de 0 à 3,5 m (contrôle de plausibilité local, pas une spécification constructeur). Home Assistant expose le niveau en centimètres avec deux décimales dans la valeur du capteur.
+GO showed approximately 0.02–0.03 m during the experiments. These observations
+and the subsequent variation in live readings led to adopting this field
+for v0.1.1. GO readings and captures were not strictly simultaneous; linearity
+throughout the full measuring range is not proven. The code rejects NaN,
+infinite values and values outside 0–3.5 m (local plausibility check, not a
+manufacturer specification). HA exposes centimetres with two decimal places.
 
-### 2.2 Seuils : 90/0, type 237, version 4 (33 octets)
+### 2.2 Thresholds: 90/0, type 237, version 4 (33 bytes)
 
 ```text
 00 00 07 00 01 00 01 00 00
@@ -87,25 +110,34 @@ La comparaison avec GO (environ 0,02–0,03 m pendant les essais) et l'évolutio
 00 0a 00 00
 ```
 
-| Offset | Format | Valeur |
+| Offset | Format | Value |
 |---:|---|---:|
-| 9 | float32 | 0,01 m |
-| 13 | float32 | 0,15 m |
-| 17 | float32 | 0,35 m |
-| 21 | float32 | 0,45 m |
-| 25 | float32 | 0,50 m |
+| 9 | float32 | 0.01 m |
+| 13 | float32 | 0.15 m |
+| 17 | float32 | 0.35 m |
+| 21 | float32 | 0.45 m |
+| 25 | float32 | 0.50 m |
 
-Les valeurs concordent avec les graduations visibles dans GO. Le code les expose en cm, dans l'ordre lu ; les fonctions précises de chaque seuil, les octets 0–8 et 29–32 ne sont pas établis. La v0.1.1 ne permet pas de modifier ces seuils.
+These match the scale displayed in GO. The code exposes them in centimetres
+in read order; the precise roles of each threshold and bytes 0–8 and 29–32
+are not established. v0.1.1 does not permit threshold changes.
 
-### 2.3 Alarmes et avertissements : 88/0 et 88/11, type 570, version 1
+### 2.3 Alarms and warnings: 88/0 and 88/11, type 570, version 1
 
-Payload observé dans l'état nominal : `00 00`. Le probe a renvoyé la même trame complète pour les deux références. Lors d'un relevé historique, `00 01 00 a5 00 00` avait été observé pour une alarme : les mots 1 et 165 ne doivent **pas** être présentés comme deux codes d'erreur certains (la structure interne n'est pas connue).
+Observed nominal payload: `00 00`. The probe returned the same complete
+reply for both references. A historical alarm reply contained
+`00 01 00 a5 00 00`. Words 1 and 165 must **not** be reported as two
+confirmed fault codes; the internal structure remains unknown.
 
-Le décodeur traite un nombre pair d'octets en mots uint16 BE, exige un dernier mot nul et expose les mots non nuls. Les binary sensors sont actifs si la liste correspondante est non vide. Cette règle est une interprétation prudente, pas un catalogue officiel d'alarmes. Le capteur d'alarme local du LC231 reste la protection principale.
+The decoder parses an even number of bytes as big-endian uint16 words,
+requires a zero terminator and exposes nonzero words. Binary sensors are
+active when the respective list is nonempty. This is a conservative
+interpretation, not an official alarm catalogue. The LC231's own alarm
+system remains the primary protection.
 
-### 2.4 Énergie : 87/1, type 232, version 1 (38 octets)
+### 2.4 Energy: 87/1, type 232, version 1 (38 bytes)
 
-Trame intégrale :
+Complete frame:
 
 ```text
 24 31 f8 e7 0a 2d 00 00 e8 01 00 00 26
@@ -115,40 +147,56 @@ Trame intégrale :
 13 ec
 ```
 
-| Offset | Format | Signification | Valeur approx. |
+| Offset | Format | Meaning | Approx. value |
 |---:|---|---|---:|
-| 0 | float64 | énergie totale en joules | 96,88 kWh |
-| 18 | float64 | énergie pompe 1 en joules | 41,52 kWh |
-| 30 | float64 | énergie pompe 2 en joules | 55,35 kWh |
+| 0 | float64 | Total energy in joules | 96.88 kWh |
+| 18 | float64 | Pump 1 energy in joules | 41.52 kWh |
+| 30 | float64 | Pump 2 energy in joules | 55.35 kWh |
 
-Conversion : joules / 3 600 000 = kWh. L'énergie totale correspond à la somme des deux pompes, et GO affichait 42 kWh pour la pompe 1 (arrondi). Les champs intermédiaires ne sont pas décodés.
+Conversion: joules / 3,600,000 = kWh. Total energy equals the sum of both
+pumps and GO displayed 42 kWh for pump 1 (rounded). Intermediate fields
+are not decoded.
 
-### 2.5 Statistiques de pompe : 93/1 et 93/2, type 248, version 2 (28 octets)
+### 2.5 Pump statistics: 93/1 and 93/2, type 248, version 2 (28 bytes)
 
-La structure est `struct.unpack(">IHHIIIII", payload)`. Les deux pompes renvoient le même layout. Exemple final de la pompe 1 :
+Layout: `struct.unpack(">IHHIIIII", payload)`. Both pumps return the same
+layout. Final example for pump 1:
 
 ```text
 00 00 82 7a | 00 00 | 00 02 | 00 09 a8 ee | 00 00 00 1c | 00 00 00 08 | 00 00 00 f8 | 06 fd c0 55
 ```
 
-| Offset | Format | Exemple P1 | Interprétation / niveau de confiance |
+| Offset | Format | Example P1 | Interpretation / confidence |
 |---:|---|---:|---|
-| 0 | uint32 | 33 402 | nombre total de démarrages, confirmé GO et delta |
-| 4 | uint16 | 0 | candidat compteur dernière heure ; concordance ponctuelle, diagnostic uniquement |
-| 6 | uint16 | 2 | compteur brut ; ne concorde ni avec aujourd'hui ni hier sur la capture GO |
-| 8 | uint32 | 633 070 | temps cumulé de fonctionnement, secondes, confirmé GO et delta |
-| 12 | uint32 | 28 | durée brute en secondes présumées, concordance ponctuelle avec hier mais sémantique inconnue |
-| 16 | uint32 | 8 | durée du dernier fonctionnement, secondes, confirmée GO et delta |
-| 20 | uint32 | 248 | candidat nombre de mises sous tension, non validé, non exposé |
-| 24 | uint32 | 117 293 141 | candidat durée sous tension, non validé, non exposé |
+| 0 | uint32 | 33,402 | Total starts, confirmed against GO and delta |
+| 4 | uint16 | 0 | Candidate last-hour counter; one matching observation, diagnostic only |
+| 6 | uint16 | 2 | Raw counter, matches neither today nor yesterday in the GO screenshot |
+| 8 | uint32 | 633,070 | Cumulative operating time in seconds, confirmed against GO and delta |
+| 12 | uint32 | 28 | Presumed raw duration in seconds; one match with yesterday, semantics unknown |
+| 16 | uint32 | 8 | Last run duration in seconds, confirmed against GO and delta |
+| 20 | uint32 | 248 | Candidate power-up count, unverified, not exposed |
+| 24 | uint32 | 117,293,141 | Candidate power-on duration, unverified, not exposed |
 
-Avant le dernier relevé, la pompe 1 affichait 33 401 démarrages, 633 062 s au total, 20 s au dernier cycle. Après : +1 démarrage, +8 s cumulées et dernier cycle de 8 s. GO affichait 33 402 démarrages, 175 h 51 min et dernier cycle 8 s. GO affichait aussi 0 démarrage aujourd'hui, 4 hier, 0 s aujourd'hui, 28 s hier et 0 la dernière heure. Ainsi, l'offset 6 (=2) ne peut pas être utilisé comme compteur journalier tel quel ; l'offset 12 (=28) ne suffit pas à démontrer sa période de comptage.
+Before the final reading, pump 1 reported 33,401 starts, 633,062 s total
+operation, and a 20 s last cycle. After: +1 start, +8 s total and 8 s last
+cycle. GO displayed 33,402 starts, 175 h 51 min and an 8 s last run. It also
+displayed 0 starts today, 4 yesterday, 0 s today, 28 s yesterday and 0 starts
+in the last hour. Offset 6 (=2) therefore cannot be used as a daily count
+as-is; offset 12 (=28) does not establish its counting period.
 
-Pompe 2 : 12 609 démarrages, 866 712 s cumulées (240 h 45 min), dernier cycle 0 s dans les captures. La similitude de structure est cohérente ; la comparaison GO détaillée concernait surtout P1. Une valeur de dernier cycle zéro n'implique pas que la pompe n'a jamais tourné. La moyenne historique calculée vaut environ 19,0 s pour P1 et 68,7 s pour P2 : ces moyennes mélangent toutes les conditions anciennes, et ne sont pas un diagnostic d'usure.
+Pump 2 reported 12,609 starts, 866,712 s cumulative time (240 h 45 min)
+and 0 s last cycle in these captures. Its layout is consistent with P1,
+but detailed GO corroboration mainly concerned P1. A zero last duration
+does not imply the pump has never run. Computed lifetime averages are
+about 19.0 s for P1 and 68.7 s for P2; these combine all historical
+conditions and do not diagnose wear.
 
-Les statistiques GO de courant (actuel, dernier) et cos phi n'ont pas été identifiées. Les statistiques par heure et jour du dashboard sont donc dérivées des compteurs cumulés et non d'une interprétation hasardeuse de ces champs.
+GO also displays current/last motor current and power factor (cos phi).
+These fields have not yet been identified. Dashboard hourly and daily
+statistics are therefore derived from total counters instead of speculative
+field semantics.
 
-### 2.6 Trame intégrale antérieure de 93/1
+### 2.6 Earlier complete 93/1 frame
 
 ```text
 24 27 f8 e7 0a 23 00 00 f8 02 00 00 1c
@@ -157,62 +205,81 @@ Les statistiques GO de courant (actuel, dernier) et cos phi n'ont pas été iden
 55 b4
 ```
 
-Type 248, version 2, taille 28. Les captures JSON contiennent également les relevés intermédiaires et finaux sous forme de payload. Cette trame ancienne n'est pas celle du relevé final.
+Type 248, version 2, size 28. The JSON fixtures also include intermediate
+and final readings as payloads. This earlier complete frame is not the final
+reading.
 
-## 3. Objets répondants non exploités
+## 3. Other responding objects
 
-La découverte a été réalisée par plages d'identifiants, puis lectures ciblées. Un objet qui répond n'est pas nécessairement un capteur : il peut correspondre à un paramètre, un état, une statistique ou une structure inconnue. Ne pas écrire dedans pour le tester.
+Discovery used ranges of identifiers followed by targeted reads. An object
+may contain settings, status, statistics or an unknown structure; do not
+write to it for experimentation.
 
-Quelques constats :
-- `87/7` contient des flottants 0,8 ; 1900 ; 5300 ; 32 ; 9 ; 1 après un octet initial. Son payload est demeuré identique avant et après une vidange manuelle à zéro. Il n'a pas été retenu comme niveau dynamique.
-- `86/8` passe notamment d'un premier octet `66` à `08` lors des relevés associés au changement de fonctionnement. Les bits ne sont pas décodés : il ne constitue pas un état marche/arrêt validé.
-- `87/9` varie aussi ; le sens des bits reste inconnu.
-- `87/69` comporte des motifs `ff c0 00 00`, correspondant à NaN si lus en float32. Ne pas en déduire une mesure nulle.
-- `93/0` présente un layout différent des statistiques P1/P2 ; non interprété.
-- Les objets `93/300`, `90/8`, `86/600`, `86/601` et `86/350` ont renvoyé le statut 4 avec le probe de la bibliothèque.
-- Les plages 93/0–20 et 93/280–304 ont respectivement 18 et 25 objets non supportés ; les plages 87/0–20 et 87/67–69, 14 au total. Ces comptes ne valent pas une capture individuelle de statut pour chaque référence.
+- `87/7` contains floats 0.8, 1900, 5300, 32, 9 and 1 following an initial
+  byte. Its payload was identical before and after a manual drain to zero;
+  it was ruled out as the dynamic level field.
+- `86/8` changed its first byte from `66` to `08` in observations
+  associated with a change in operation. Bits are not decoded; this is
+  not a verified running/stopped state.
+- `87/9` also varies; bit meanings are unknown.
+- `87/69` contains `ff c0 00 00` patterns, which are NaN if interpreted
+  as float32. Do not treat them as zero measurements.
+- `93/0` has a layout distinct from the per-pump stats; not decoded.
+- `93/300`, `90/8`, `86/600`, `86/601` and `86/350` returned status 4
+  to the library probe.
+- Ranges 93/0–20 and 93/280–304 contained 18 and 25 unsupported references,
+  respectively; ranges 87/0–20 and 87/67–69 contained 14 in total. These
+  counts are not individual captured status replies for every reference.
 
-## 4. Inventaire des objets répondants
+## 4. Inventory of responding objects
 
-Les types sont décimaux. Taille en octets, telle qu'observée ; les alarmes ont une taille variable. « Utilisé » signifie que le décodeur de la v0.1.1 exploite au moins un champ de cet objet.
+Types are decimal. Sizes are observed byte sizes; alarms may vary in size.
+A listed use means the v0.1.1 decoder reads at least one field.
 
-| Référence | Type | Version | Taille observée | Usage v0.1.1 |
+| Reference | Type | Version | Observed size | v0.1.1 usage |
 |---|---:|---:|---:|---|
-| 86/0 | 228 | 1 | 6 | Non exploité |
-| 86/1 | 227 | 1 | 4 | Non exploité |
-| 86/2 | 229 | 2 | 7 | Non exploité |
-| 86/3 | 258 | 1 | 2 | Non exploité |
-| 86/4 | 268 | 1 | 10 | Non exploité |
-| 86/7 | 303 | 1 | 7 | Non exploité |
-| 86/8 | 303 | 1 | 7 | Non exploité |
-| 87/1 | 232 | 1 | 38 | Énergie |
-| 87/4 | 251 | 1 | 11 | Non exploité |
-| 87/5 | 230 | 1 | 3 | Non exploité |
-| 87/6 | 231 | 1 | 4 | Non exploité |
-| 87/7 | 275 | 1 | 25 | Non exploité |
-| 87/8 | 601 | 1 | 5 | Non exploité |
-| 87/9 | 602 | 1 | 6 | Non exploité |
-| 87/67 | 252 | 1 | 5 | Non exploité |
-| 87/68 | 254 | 1 | 5 | Non exploité |
-| 87/69 | 256 | 2 | 41 | Non exploité |
-| 88/0 | 570 | 1 | 2 | Alarme |
-| 88/11 | 570 | 1 | 2 | Avertissement |
-| 90/0 | 237 | 4 | 33 | Seuils |
-| 90/3 | 265 | 1 | 13 | Niveau |
-| 91/1 | 259 | 1 | 3 | Non exploité |
-| 91/2 | 380 | 1 | 9 | Non exploité |
-| 92/0 | 246 | 1 | 42 | Non exploité |
-| 92/1 | 284 | 1 | 2 | Non exploité |
-| 92/2 | 284 | 1 | 2 | Non exploité |
-| 92/3 | 284 | 1 | 2 | Non exploité |
-| 93/0 | 247 | 1 | 12 | Non exploité |
-| 93/1 | 248 | 2 | 28 | Statistiques P1 |
-| 93/2 | 248 | 2 | 28 | Statistiques P2 |
-| 94/0 | 264 | 1 | 2 | Non exploité |
-| 94/1 | 267 | 1 | 2 | Non exploité |
-| 94/2 | 269 | 1 | 3 | Non exploité |
-| 94/3 | 269 | 1 | 7 | Non exploité |
+| 86/0 | 228 | 1 | 6 | Unused |
+| 86/1 | 227 | 1 | 4 | Unused |
+| 86/2 | 229 | 2 | 7 | Unused |
+| 86/3 | 258 | 1 | 2 | Unused |
+| 86/4 | 268 | 1 | 10 | Unused |
+| 86/7 | 303 | 1 | 7 | Unused |
+| 86/8 | 303 | 1 | 7 | Unused |
+| 87/1 | 232 | 1 | 38 | Energy |
+| 87/4 | 251 | 1 | 11 | Unused |
+| 87/5 | 230 | 1 | 3 | Unused |
+| 87/6 | 231 | 1 | 4 | Unused |
+| 87/7 | 275 | 1 | 25 | Unused |
+| 87/8 | 601 | 1 | 5 | Unused |
+| 87/9 | 602 | 1 | 6 | Unused |
+| 87/67 | 252 | 1 | 5 | Unused |
+| 87/68 | 254 | 1 | 5 | Unused |
+| 87/69 | 256 | 2 | 41 | Unused |
+| 88/0 | 570 | 1 | 2 | Alarm |
+| 88/11 | 570 | 1 | 2 | Warning |
+| 90/0 | 237 | 4 | 33 | Thresholds |
+| 90/3 | 265 | 1 | 13 | Level |
+| 91/1 | 259 | 1 | 3 | Unused |
+| 91/2 | 380 | 1 | 9 | Unused |
+| 92/0 | 246 | 1 | 42 | Unused |
+| 92/1 | 284 | 1 | 2 | Unused |
+| 92/2 | 284 | 1 | 2 | Unused |
+| 92/3 | 284 | 1 | 2 | Unused |
+| 93/0 | 247 | 1 | 12 | Unused |
+| 93/1 | 248 | 2 | 28 | Statistics P1 |
+| 93/2 | 248 | 2 | 28 | Statistics P2 |
+| 94/0 | 264 | 1 | 2 | Unused |
+| 94/1 | 267 | 1 | 2 | Unused |
+| 94/2 | 269 | 1 | 3 | Unused |
+| 94/3 | 269 | 1 | 7 | Unused |
 
-## 5. Reproduire et étendre les résultats
+## 5. Reproduce and extend the findings
 
-Utiliser [le probe sélectif](../README.md#9-analyse-et-tests), en séparant les relevés par état stable. Enregistrer heure, niveau GO, pompe concernée, compteurs avant/après et payloads. Éviter de connecter GO en même temps que le probe ou Home Assistant. Conserver les données de terrain sans adresse réelle. Ajouter les nouveaux payloads comme fixtures, les vérifier hors ligne et ne renommer un champ candidat qu’après plusieurs observations concordantes. Laisser la régulation locale fonctionner normalement ; ne jamais provoquer une situation de débordement à des fins de test.
+Use the [selective probe](../README.md#9-analysis-and-tests) and separate
+observations by stable operating condition. Record the timestamp, GO level,
+pump, before/after counters and payloads. Avoid connecting GO concurrently
+with the probe or HA. Preserve sanitized observations without actual BLE
+addresses. Add new payloads as fixtures, check them offline, and only rename
+candidate fields after multiple consistent observations. Keep local
+regulation operating normally; never deliberately provoke an overflow
+to test monitoring.

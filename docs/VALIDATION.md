@@ -1,55 +1,85 @@
-# Validation et limites de la v0.1.1
+# Validation and limitations of v0.1.1
 
-Ce document distingue ce qui a été observé sur le LC231 en décembre 2026, ce que couvrent les tests hors ligne, et ce qui reste à vérifier. Il n'est pas une certification du système de relevage.
+This document distinguishes hardware observations made in December 2026,
+offline tests and pending verification. It is not a certification of the
+lifting station.
 
-## État des vérifications
+## Verification status
 
-| Fonction | État | Éléments disponibles |
+| Function | Status | Evidence |
 |---|---|---|
-| Lecture GENIbus | Observée sur matériel | Lectures GET successives ; 34 objets répondants |
-| Format des trames | Vérifié hors ligne | Longueurs, CRC, statuts, types, versions, tailles |
-| Niveau | Adopté pour cette installation | Flottant 90/3 ; valeurs proches de GO, affichage HA et évolution visible |
-| Seuils | Valeurs confirmées dans GO | 0,01 / 0,15 / 0,35 / 0,45 / 0,50 m |
-| Total démarrages P1 | Confirmé | 33 401 → 33 402 ; GO 33 402 |
-| Durée cumulée et dernier cycle P1 | Confirmés | +8 s ; dernier cycle 8 s ; comparaison GO |
-| Statistiques P2 | Layout identique, à corroborer | Valeurs cohérentes, mais pas de comparaison détaillée simultanée dans GO |
-| Énergie | Cohérente | Somme des deux pompes = total ; P1 arrondie dans GO |
-| Alarme et avertissement | État nominal constaté | 00 00 ; ancienne alarme non nulle ; codes détaillés non établis |
-| Notification iOS | Test de notification réalisé lors de la configuration | Ne pas confondre réception d'une notification avec un essai d'alarme hydraulique réelle |
-| Compteurs horaires/journaliers HA | Initialisés | Historique à accumuler ; aucun rétrocalcul d'heures avant installation |
-| Graphiques Bubble / ApexCharts | Affichage constaté | Version compacte retenue ; besoin de données enregistrées |
-| Suivi de durée de vidange | Algorithme testé hors ligne | Tendance réelle à confirmer après des cycles naturels |
-| Alerte perte/reprise BLE | Exemple proposé | L'activation et la réception de cette automatisation ne sont pas vérifiées dans cette archive |
+| GENIbus reads | Observed on hardware | GET reads; 34 responding objects |
+| Frame format | Offline verification | Lengths, CRCs, status, type, version and sizes |
+| Level | Adopted for this installation | 90/3 float; close to GO readings, visible live in HA |
+| Thresholds | Values confirmed in GO | 0.01 / 0.15 / 0.35 / 0.45 / 0.50 m |
+| P1 total starts | Confirmed | 33,401 → 33,402; GO 33,402 |
+| P1 cumulative time and last cycle | Confirmed | +8 s, last cycle 8 s, GO comparison |
+| P2 statistics | Same layout, pending corroboration | Consistent readings, no simultaneous detailed GO comparison |
+| Energy | Consistent | Sum of pump totals equals overall total; P1 rounded in GO |
+| Alarm and warning | Nominal state observed | 00 00; historical nonzero alarm; detailed codes unknown |
+| iOS notification | Notification test during setup | Receipt does not prove a real hydraulic alarm was exercised |
+| HA hourly/daily counters | Initialized | History must accumulate; no historical reconstruction |
+| Bubble / ApexCharts graphs | Display observed | Compact version accepted; requires recorded measurements |
+| Drain-duration trend | Algorithm tested offline | Confirm real trends after natural cycles |
+| BLE loss/recovery alert | Example provided | Installation and receipt not verified in this archive |
 
-## Tests reproductibles
+## Reproducible tests
 
-Depuis la racine du dépôt :
+From the repository root:
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 tools/inspect_captures.py
 ```
 
-15 tests unitaires hors ligne au moment de la constitution de cette archive. Ils couvrent le décodage, les écarts de compteurs, la consolidation des cycles, certaines anomalies et le corpus de captures. Le script de vérification contrôle les 47 observations ; les 10 trames complètes présentes ont un CRC et des longueurs valides. Une CI GitHub Actions est fournie pour exécuter ces contrôles.
+All 15 offline tests passed when the archive was built. They cover object
+decoding, counter differences, cycle-group consolidation, certain anomalies
+and the capture corpus. The inspection tool verifies 47 observations;
+all 10 complete retained frames have valid lengths and CRCs. The included
+GitHub Actions workflow runs these offline checks.
 
-Ces tests ne nécessitent ni appareil Bluetooth, ni installation de Home Assistant, ni accès réseau. Ils ne constituent pas un test de bout en bout de l'intégration sur toutes les versions de Home Assistant ou du firmware LC231. Le nouveau probe autonome reprend le mécanisme de GET utilisé sur matériel, mais cette variante n'a pas fait l'objet d'un essai BLE supplémentaire.
+No Bluetooth device, HA installation or network connection is required.
+These are not end-to-end integration tests across all Home Assistant and
+LC231 firmware versions. The standalone probe reuses the mechanism employed
+on hardware but has not undergone an additional BLE test.
 
-## À vérifier après une période normale de fonctionnement
+## Checks after a period of normal operation
 
-1. Comparer les compteurs cumulés, la dernière durée et le niveau dans HA et GO à des instants proches, en déconnectant GO après la comparaison.
-2. Contrôler que chaque démarrage automatique entraîne un incrément sur la bonne pompe. Comparer les compteurs horaires/journaliers HA au nombre d'incréments observés, sans leur attribuer une précision temporelle supérieure au polling.
-3. Vérifier que les deux pompes produisent des échantillons de durée valides et que la moyenne récente à sept jours évolue.
-4. Comparer les durées des cycles dans des conditions ordinaires comparables : niveau de départ/arrêt, débit entrant et fonctionnement éventuel des deux pompes. Une durée anormalement longue peut provenir d'une obstruction, d'un débit entrant plus fort, d'un changement de seuil, d'une mesure erronée ou d'un problème de pompe. Ne pas conclure automatiquement à son remplacement.
-5. Contrôler la disponibilité Bluetooth sur plusieurs jours. Vérifier que les entités deviennent indisponibles en cas de panne du lien, et qu'elles reviennent après reprise. Une coupure ne signifie pas une panne du LC231.
-6. Tester la réception de la notification iOS avec une action de test, sans déclencher un débordement ou neutraliser la régulation locale. Vérifier séparément les notifications de perte de télémétrie si l'exemple a été installé.
+1. Compare cumulative counters, last duration and water level in HA and GO
+   at similar times, disconnecting GO afterwards.
+2. Check that each automatic start increments the correct pump counter.
+   Compare HA hourly/daily counts with observed increments; timestamps are
+   no more precise than polling.
+3. Verify that both pumps produce accepted duration samples and that the
+   recent seven-day mean changes.
+4. Compare cycle lengths under comparable normal conditions: start/stop levels,
+   incoming flow and whether both pumps are operating. A longer cycle could
+   indicate a blockage, increased inflow, threshold change, measurement error
+   or pump issue. Do not automatically conclude that the pump needs replacement.
+5. Check BLE availability over several days. Verify that entities become
+   unavailable on loss of the link and recover when it returns. A link outage
+   does not establish a controller fault.
+6. Verify iOS delivery with a test notification, without deliberately
+   overflowing or disabling local regulation. Test the separate telemetry
+   loss/recovery notifications if that example is installed.
 
-## Limites de conception assumées
+## Known design limitations
 
-- La v0.1.1 est **en lecture seule** et ne supervise pas le moteur en temps réel. Un cycle de huit secondes peut être invisible entre deux lectures BLE ; son incrément et sa durée peuvent être détectés a posteriori.
-- Les sept objets sont lus séquentiellement, pas dans un instantané atomique. Le tracker consolide les changements après stabilisation et ne doit pas interpréter un groupe incohérent comme un cycle individuel.
-- Les groupes acceptés sont archivés dans le stockage HA, mais les événements antérieurs à l'installation et les cycles qui ne satisfont pas les règles d'acceptation ne sont pas intégrés à la tendance de sept jours. La courbe peut rester inconnue avant le premier groupe validé.
-- Une perte de l'adaptateur HCI a été constatée au cours des essais. Un redémarrage a permis la reprise ; la cause matérielle/logicielle n'est pas résolue par ce composant.
-- Le stockage de l'historique relève de Recorder et des compteurs auxiliaires. Les statistiques/graphes ne reconstituent pas l'historique natif du contrôleur avant la mise en service de HA.
-- Le LC231 conserve sa propre régulation et ses alarmes ; les notifications HA sont un complément dépendant du BLE, du réseau, de Home Assistant et du téléphone.
+- v0.1.1 is **read-only** and does not provide real-time motor status. An
+  eight-second run may fall between polls; its counter increment and
+  duration can be detected retrospectively.
+- Seven objects are read sequentially rather than atomically. The tracker
+  consolidates after a stable poll and avoids treating inconsistent groups
+  as individual runs.
+- Accepted groups are persisted in HA; historical events before installation
+  and runs that fail acceptance checks are not part of the seven-day trend.
+  The trend may remain unknown until the first accepted group.
+- An HCI adapter loss was observed. Restarting restored operation but the
+  underlying hardware/software cause remains unresolved.
+- Recorder and helper counters provide history. The integration does not
+  recreate the native controller's historical starts before deployment.
+- The LC231 maintains its own regulation and alarms. HA alerts are supplementary
+  and depend on BLE, network, Home Assistant and the phone.
 
-Le code embarqué est conservé tel que livré en v0.1.1. Documenter une limite ne signifie pas que cette archive introduit une nouvelle correction.
+The embedded source is preserved as delivered in v0.1.1. Documenting a
+limitation does not imply that this archive introduces a fix.
